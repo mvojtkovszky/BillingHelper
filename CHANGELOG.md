@@ -1,10 +1,12 @@
 # CHANGELOG
 
 ## 4.4.0 (2026-12-08)
-* add `withoutOffer` to `SubscriptionPurchaseParams` and `subscriptionWithoutOffer` to `getFormattedPrice` / `getFormattedPriceDivided` to address a base plan itself, without any of its offers. Play lists the base plan as an entry with no `offerId` next to its offers in no defined order, so without an `offerId` a purchase or price could land on an offer such as a free trial. Existing calls behave as before.
-* add `ProductDetails.getSubscriptionOffer(basePlanId, offerId, withoutOffer)`, the one selection rule now shared by purchases and price helpers.
-* add free-trial helpers on `ProductDetails`: `hasSubscriptionOffer` (whether the store returns an offer, i.e. the user is eligible), `getFreeTrialPeriod` (ISO 8601), `getFreeTrialDays` and `getFormattedPriceAfterFreeTrial`.
+* add `withoutOffer` to `SubscriptionPurchaseParams` and `subscriptionWithoutOffer` to `getFormattedPrice` / `getFormattedPriceDivided` to buy or price a base plan itself, without any of its offers. Play lists a base plan as an entry with no `offerId` next to its offers, in no defined order, so with `basePlanId` alone a purchase or price could land on an offer such as a free trial (and the price on its free phase).
+* add `ProductDetails.getSubscriptionOffer(basePlanId, offerId, withoutOffer)`, the one offer selection rule now shared by purchases and price helpers.
+* add free-trial helpers on `ProductDetails`: `hasSubscriptionOffer` (whether the store returns an offer, i.e. the user is eligible for it), `getFreeTrialPeriod` (ISO 8601, e.g. `P3D`), `getFreeTrialDays` and `getFormattedPriceAfterFreeTrial`.
+* existing calls select the same offers as before. The new parameters are added last, so code compiles unchanged, but must be recompiled against 4.4.0.
 * add unit tests for base plan and offer selection in either order and for the free-trial helpers.
+* bump Gradle to 9.9.3, Gradle plugin to 9.5.3, Kotlin to 2.5.0
 
 ## 4.3.0 (2026-11-09)
 * fix owned purchases being matched by `orderId`, which is missing on pending purchases: two pending purchases replaced each other and a pending purchase that completed was kept twice. Purchases are now matched by `purchaseToken`.
