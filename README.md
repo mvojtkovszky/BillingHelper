@@ -100,6 +100,33 @@ val formattedPrice = getProductDetails(yourProductName).getFormattedPrice() // "
 val dividedPrice = getProductDetails(yourProductName).getFormattedPriceDivided(4) // "4.20 EUR"
 ``` 
 
+### Subscriptions with a free-trial offer
+Set up one base plan per period (for example `p1m`, `p1y`) with a free-trial offer on it (for example `trial`),
+so each plan has one price. Play lists a base plan itself as an offer with no offer id next to its offers,
+in no defined order, so name the offer or ask for the base plan `withoutOffer`:
+``` kotlin
+val details = billing.getProductDetails("premium") ?: return
+
+// Play only returns the trial offer to users who are eligible for it
+val trialAvailable = details.hasSubscriptionOffer(basePlanId = "p1y", offerId = "trial")
+
+// buy with the free trial
+billing.launchPurchaseFlow(activity, "premium",
+    subscriptionParams = SubscriptionPurchaseParams(basePlanId = "p1y", offerId = "trial"))
+// buy the same plan without the free trial
+billing.launchPurchaseFlow(activity, "premium",
+    subscriptionParams = SubscriptionPurchaseParams(basePlanId = "p1y", withoutOffer = true))
+
+// the plan's price, never the trial's free phase
+val price = details.getFormattedPrice(subscriptionBasePlanId = "p1y", subscriptionWithoutOffer = true) // "$39.99"
+val perMonth = details.getFormattedPriceDivided(subscriptionBasePlanId = "p1y", divider = 12,
+    subscriptionWithoutOffer = true) // "$3.33"
+// the trial's length and what is charged after it
+val trialPeriod = details.getFreeTrialPeriod(basePlanId = "p1y", offerId = "trial") // "P3D"
+val trialDays = details.getFreeTrialDays(basePlanId = "p1y", offerId = "trial") // 3, null if given in months or years
+val priceAfterTrial = details.getFormattedPriceAfterFreeTrial(basePlanId = "p1y", offerId = "trial") // "$39.99"
+```
+
 ## Best practices
 Since library caches latest state of products and purchases as they are known to an instance based 
 on the data requested, it's suggested to rely on a **single instance** of BillingHelper in your app.

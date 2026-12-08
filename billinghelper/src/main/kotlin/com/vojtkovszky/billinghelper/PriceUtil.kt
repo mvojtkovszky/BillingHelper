@@ -170,21 +170,24 @@ internal object PriceUtil {
  * @param subscriptionBasePlanId applies to a subscription, define base plan id to get price for. If no value is applied, first offer will be used. Can be combined with [subscriptionOfferId]
  * @param subscriptionOfferId applies to a subscription, define offer id to get price for. If no value is applied, first offer will be used. Can be combined with [subscriptionBasePlanId]
  * @param subscriptionPricingPhaseIndex in case your offer has multiple phases, retrieve price for a phase with a given index.
+ * @param subscriptionWithoutOffer applies to a subscription, set to true to get the price of the base plan itself,
+ *        without any of its offers (for example not the free phase of its free-trial offer). Combine with [subscriptionBasePlanId].
+ *        Nothing matches when combined with [subscriptionOfferId].
+ *        The base plan itself is listed as an offer too, so without [subscriptionOfferId] or this flag either the base plan
+ *        or one of its offers may be used. See [getSubscriptionOffer] for the selection rule.
  * @return formatted price or null on error
  */
 fun ProductDetails.getFormattedPrice(
     subscriptionBasePlanId: String? = null,
     subscriptionOfferId: String? = null,
-    subscriptionPricingPhaseIndex: Int = 0
+    subscriptionPricingPhaseIndex: Int = 0,
+    subscriptionWithoutOffer: Boolean = false
 ): String? {
     return if (isInAppPurchase()) {
         oneTimePurchaseOfferDetails?.formattedPrice
     } else try {
         if (isSubscription()) {
-            val offer = subscriptionOfferDetails?.firstOrNull { offer ->
-                (subscriptionBasePlanId == null || offer.basePlanId == subscriptionBasePlanId) &&
-                        (subscriptionOfferId == null || offer.offerId == subscriptionOfferId)
-            }
+            val offer = getSubscriptionOffer(subscriptionBasePlanId, subscriptionOfferId, subscriptionWithoutOffer)
             return offer?.pricingPhases?.pricingPhaseList?.getOrNull(subscriptionPricingPhaseIndex)?.formattedPrice
         } else {
             null
@@ -215,12 +218,14 @@ fun ProductDetails.getFormattedPrice(
  * @param subscriptionOfferId see [getFormattedPrice]
  * @param subscriptionPricingPhaseIndex see [getFormattedPrice]
  * @param divider price divider
+ * @param subscriptionWithoutOffer see [getFormattedPrice]
  */
 fun ProductDetails.getFormattedPriceDivided(
     subscriptionBasePlanId: String? = null,
     subscriptionOfferId: String? = null,
     subscriptionPricingPhaseIndex: Int = 0,
-    divider: Int
+    divider: Int,
+    subscriptionWithoutOffer: Boolean = false
 ): String? {
     return try {
         val priceInfo = if (isInAppPurchase()) {
@@ -228,10 +233,7 @@ fun ProductDetails.getFormattedPriceDivided(
                 PriceUtil.PriceInfo(it.formattedPrice, it.priceAmountMicros)
             }
         } else if (isSubscription()) {
-            val offer = subscriptionOfferDetails?.firstOrNull { offer ->
-                (subscriptionBasePlanId == null || offer.basePlanId == subscriptionBasePlanId) &&
-                        (subscriptionOfferId == null || offer.offerId == subscriptionOfferId)
-            }
+            val offer = getSubscriptionOffer(subscriptionBasePlanId, subscriptionOfferId, subscriptionWithoutOffer)
             offer?.pricingPhases?.pricingPhaseList?.getOrNull(subscriptionPricingPhaseIndex)?.let {
                 PriceUtil.PriceInfo(it.formattedPrice, it.priceAmountMicros)
             }

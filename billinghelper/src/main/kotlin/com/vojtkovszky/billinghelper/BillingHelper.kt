@@ -317,7 +317,8 @@ class BillingHelper(
                         invokeListener(
                             event = BillingEvent.PURCHASE_FAILED,
                             message = "No subscription offer of $productName matches basePlanId " +
-                                    "${subscriptionParams?.basePlanId} and offerId ${subscriptionParams?.offerId}."
+                                    "${subscriptionParams?.basePlanId} and offerId ${subscriptionParams?.offerId}" +
+                                    (if (subscriptionParams?.withoutOffer == true) " without offer." else ".")
                         )
                         return
                     }

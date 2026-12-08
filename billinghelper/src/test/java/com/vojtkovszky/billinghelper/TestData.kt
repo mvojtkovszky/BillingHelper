@@ -31,7 +31,30 @@ internal object TestData {
         return Purchase(json.toString(), "signature")
     }
 
-    data class Offer(val basePlanId: String, val offerId: String?, val token: String)
+    data class Phase(
+        val priceMicros: Long = 4_990_000L,
+        val formattedPrice: String = "$4.99",
+        val billingPeriod: String = "P1M",
+        // ProductDetails.RecurrenceMode: 1 infinite recurring, 2 finite recurring, 3 non recurring
+        val recurrenceMode: Int = 1,
+        val billingCycleCount: Int = 0,
+    )
+
+    // a free trial phase as Play returns it: no price, one finite cycle
+    fun freeTrial(billingPeriod: String = "P3D", billingCycleCount: Int = 1) = Phase(
+        priceMicros = 0L,
+        formattedPrice = "Free",
+        billingPeriod = billingPeriod,
+        recurrenceMode = 2,
+        billingCycleCount = billingCycleCount,
+    )
+
+    data class Offer(
+        val basePlanId: String,
+        val offerId: String?,
+        val token: String,
+        val phases: List<Phase> = listOf(Phase()),
+    )
 
     fun subscription(productId: String, offers: List<Offer>): ProductDetails =
         productDetails(productId, BillingClient.ProductType.SUBS) { json ->
@@ -42,13 +65,17 @@ internal object TestData {
                         .apply { offer.offerId?.let { put("offerId", it) } }
                         .put("offerIdToken", offer.token)
                         .put("offerTags", JSONArray())
-                        .put("pricingPhases", JSONArray().put(JSONObject()
-                            .put("priceAmountMicros", 4_990_000L)
-                            .put("priceCurrencyCode", "USD")
-                            .put("formattedPrice", "$4.99")
-                            .put("billingPeriod", "P1M")
-                            .put("recurrenceMode", 1)
-                            .put("billingCycleCount", 0))))
+                        .put("pricingPhases", JSONArray().apply {
+                            offer.phases.forEach { phase ->
+                                put(JSONObject()
+                                    .put("priceAmountMicros", phase.priceMicros)
+                                    .put("priceCurrencyCode", "USD")
+                                    .put("formattedPrice", phase.formattedPrice)
+                                    .put("billingPeriod", phase.billingPeriod)
+                                    .put("recurrenceMode", phase.recurrenceMode)
+                                    .put("billingCycleCount", phase.billingCycleCount))
+                            }
+                        }))
                 }
             })
         }

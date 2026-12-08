@@ -6,8 +6,13 @@ import com.android.billingclient.api.ProductDetails
 /**
  * Additional parameters often required for subscription purchases.
  *
+ * The offer bought is selected by [basePlanId], [offerId] and [withoutOffer], following the rule
+ * described at [getSubscriptionOffer].
+ *
  * @param basePlanId define base plan id to initiate a purchase with. If no value is provided, first offer will be used. Can be combined with [offerId]
  * @param offerId define offer id to initiate a purchase with. If no value is provided, first offer will be used. Can be combined with [basePlanId]
+ *        Note that the base plan itself is listed as an offer too, so with no value either the base plan or one of its offers may be used.
+ *        Use [withoutOffer] to buy the base plan without any of its offers.
  * @param updateOldToken Google Play Billing purchase token that the user is upgrading or downgrading from.
  *        See [https://developer.android.com/reference/com/android/billingclient/api/BillingFlowParams.SubscriptionUpdateParams].
  *        Note that the product must also be a subscription for this to take effect.
@@ -20,6 +25,8 @@ import com.android.billingclient.api.ProductDetails
  * @param replacementMode Supported replacement modes to replace an existing subscription with a new one.
  *        Used at the product details level via [BillingFlowParams.ProductDetailsParams.SubscriptionProductReplacementParams].
  *        See [https://developer.android.com/reference/com/android/billingclient/api/SubscriptionProductReplacementParams.ReplacementMode].
+ * @param withoutOffer set to true to buy the base plan itself, without any of its offers (for example
+ *        without its free trial). Combine with [basePlanId]. Nothing matches when combined with [offerId].
  */
 data class SubscriptionPurchaseParams(
     val basePlanId: String? = null,
@@ -27,15 +34,12 @@ data class SubscriptionPurchaseParams(
     val updateOldToken: String? = null,
     val updateExternalTransactionId: String? = null,
     val replacementOldProductId: String? = null,
-    val replacementMode: Int? = null
+    val replacementMode: Int? = null,
+    val withoutOffer: Boolean = false
 ) {
     // return offer token for given product details
     internal fun getOfferToken(productDetails: ProductDetails): String? {
-        // set if found, or apply first found by default.
-        return productDetails.subscriptionOfferDetails?.firstOrNull { offer ->
-            (basePlanId == null || offer.basePlanId == basePlanId) &&
-                    (offerId == null || offer.offerId == offerId)
-        }?.offerToken
+        return productDetails.getSubscriptionOffer(basePlanId, offerId, withoutOffer)?.offerToken
     }
 
     // return SubscriptionUpdateParams if we can build it

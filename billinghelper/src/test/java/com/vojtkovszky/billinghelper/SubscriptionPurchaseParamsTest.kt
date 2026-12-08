@@ -48,6 +48,47 @@ class SubscriptionPurchaseParamsTest {
     }
 
     @Test
+    fun `without offer picks the base plan whichever entry comes first`() {
+        val offerFirst = TestData.subscription(
+            "sub",
+            listOf(
+                Offer(basePlanId = "monthly", offerId = "trial", token = "monthly-trial"),
+                Offer(basePlanId = "monthly", offerId = null, token = "monthly-base"),
+            )
+        )
+        listOf(offerFirst, details).forEach { productDetails ->
+            assertEquals(
+                "monthly-base",
+                SubscriptionPurchaseParams(basePlanId = "monthly", withoutOffer = true).getOfferToken(productDetails)
+            )
+            assertEquals(
+                "monthly-trial",
+                SubscriptionPurchaseParams(basePlanId = "monthly", offerId = "trial").getOfferToken(productDetails)
+            )
+        }
+        // unchanged: base plan alone picks whichever entry of it comes first
+        assertEquals("monthly-trial", SubscriptionPurchaseParams(basePlanId = "monthly").getOfferToken(offerFirst))
+    }
+
+    @Test
+    fun `without offer and an offer id gives no token`() {
+        assertNull(
+            SubscriptionPurchaseParams(basePlanId = "monthly", offerId = "trial", withoutOffer = true)
+                .getOfferToken(details)
+        )
+    }
+
+    @Test
+    fun `without offer still finds the base plan when the offer is not returned`() {
+        val baseOnly = TestData.subscription("sub", listOf(Offer(basePlanId = "monthly", offerId = null, token = "monthly-base")))
+        assertEquals(
+            "monthly-base",
+            SubscriptionPurchaseParams(basePlanId = "monthly", withoutOffer = true).getOfferToken(baseOnly)
+        )
+        assertNull(SubscriptionPurchaseParams(basePlanId = "monthly", offerId = "trial").getOfferToken(baseOnly))
+    }
+
+    @Test
     fun `in-app product has no offer token`() {
         assertNull(SubscriptionPurchaseParams().getOfferToken(TestData.inAppProduct("lifetime")))
     }

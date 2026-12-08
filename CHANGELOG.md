@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 4.4.0 (2026-12-08)
+* add `withoutOffer` to `SubscriptionPurchaseParams` and `subscriptionWithoutOffer` to `getFormattedPrice` / `getFormattedPriceDivided` to address a base plan itself, without any of its offers. Play lists the base plan as an entry with no `offerId` next to its offers in no defined order, so without an `offerId` a purchase or price could land on an offer such as a free trial. Existing calls behave as before.
+* add `ProductDetails.getSubscriptionOffer(basePlanId, offerId, withoutOffer)`, the one selection rule now shared by purchases and price helpers.
+* add free-trial helpers on `ProductDetails`: `hasSubscriptionOffer` (whether the store returns an offer, i.e. the user is eligible), `getFreeTrialPeriod` (ISO 8601), `getFreeTrialDays` and `getFormattedPriceAfterFreeTrial`.
+* add unit tests for base plan and offer selection in either order and for the free-trial helpers.
+
 ## 4.3.0 (2026-11-09)
 * fix owned purchases being matched by `orderId`, which is missing on pending purchases: two pending purchases replaced each other and a pending purchase that completed was kept twice. Purchases are now matched by `purchaseToken`.
 * fix `consumePurchase` leaving the consumed purchase owned (`isPurchased` stayed `true`) until owned purchases were queried again.
