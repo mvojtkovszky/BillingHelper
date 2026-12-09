@@ -45,18 +45,25 @@ fun getPurchasesWithProductName(productName: String): List<Purchase>
 fun getProductDetails(productName: String): ProductDetails?
 fun getUnfetchedProducts(): List<UnfetchedProduct>
 fun isPurchased(productName: String): Boolean
-fun launchPurchaseFlow(activity: Activity, productName: String)
-fun initClientConnection(queryForProductDetailsOnConnected: Boolean, queryForOwnedPurchasesOnConected: Boolean)
-fun initQueryOwnedPurchases()
+fun isPurchasedAnyOf(vararg productNames: String): Boolean
+fun launchPurchaseFlow(
+    activity: Activity,
+    productName: String,
+    subscriptionParams: SubscriptionPurchaseParams? = null,
+    obfuscatedAccountId: String? = null,
+    obfuscatedProfileId: String? = null,
+    isOfferPersonalized: Boolean? = null
+)
+fun initClientConnection(queryProductDetailsOnConnected: Boolean, queryOwnedPurchasesOnConnected: Boolean)
+fun initQueryOwnedPurchases(includeSuspendedSubscriptions: Boolean = false)
 fun initQueryProductDetails()
 fun acknowledgePurchases(purchases: List<Purchase>)
-fun isFeatureSupported(feature: String)
+fun isFeatureSupported(feature: String): Boolean
 fun addBillingListener(listener: BillingListener)
 fun removeBillingListener(listener: BillingListener)
 
 var queryProductDetailsOnConnected: Boolean
 var queryOwnedPurchasesOnConnected: Boolean
-var queryPurchaseHistoryRecordsOnConnected: Boolean
 var autoAcknowledgePurchases: Boolean
 var enableLogging: Boolean
 
@@ -93,12 +100,20 @@ enum class BillingEvent {
 }
 ```
 
-<br/>You can also make use of provided `PriceUtil` object to format prices in various ways
+<br/>`ProductDetails` extensions format prices and pick subscription offers
 ``` kotlin
+val details = billing.getProductDetails(yourProductName)
 // Get formatted price for a product
-val formattedPrice = getProductDetails(yourProductName).getFormattedPrice() // "16.80 EUR"
-val dividedPrice = getProductDetails(yourProductName).getFormattedPriceDivided(4) // "4.20 EUR"
-``` 
+val formattedPrice = details?.getFormattedPrice() // "16.80 EUR"
+val dividedPrice = details?.getFormattedPriceDivided(divider = 4) // "4.20 EUR"
+// The offer a purchase or price uses: by base plan, by offer, or the base plan itself withoutOffer
+val offer = details?.getSubscriptionOffer(basePlanId = "p1y", withoutOffer = true)
+
+// Other helpers
+details?.isSubscription()
+details?.isInAppPurchase()
+purchase.isPurchased() // a Purchase in the PURCHASED state
+```
 
 ### Subscriptions with a free-trial offer
 Set up one base plan per period (for example `p1m`, `p1y`) with a free-trial offer on it (for example `trial`),
