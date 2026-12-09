@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 4.4.1 (2026-12-09)
+* bump Google Billing to 9.2.1. It is exposed as an `api` dependency, so apps get it too, including its new APIs (cross-sell, subscription plan transitions, in-app subscription management, item-level `Purchase.getProductsList()`).
+* read a purchase's products through `Purchase.getProductsList()` instead of the deprecated `Purchase.getProducts()`. Play's purchase JSON keeps working in either form, with or without item-level product entries.
+* add a unit test for purchases with item-level product entries.
+
 ## 4.4.0 (2026-12-08)
 * add `withoutOffer` to `SubscriptionPurchaseParams` and `subscriptionWithoutOffer` to `getFormattedPrice` / `getFormattedPriceDivided` to buy or price a base plan itself, without any of its offers. Play lists a base plan as an entry with no `offerId` next to its offers, in no defined order, so with `basePlanId` alone a purchase or price could land on an offer such as a free trial (and the price on its free phase).
 * add `ProductDetails.getSubscriptionOffer(basePlanId, offerId, withoutOffer)`, the one offer selection rule now shared by purchases and price helpers.

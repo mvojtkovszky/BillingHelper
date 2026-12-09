@@ -12,17 +12,26 @@ import org.json.JSONObject
  */
 internal object TestData {
 
-    // purchaseState in store JSON: 0 purchased, 4 pending
+    // purchaseState in store JSON: 0 purchased, 4 pending.
+    // itemLevel: products as Billing 9.2 item-level entries ("products" objects) instead of "productIds"
     fun purchase(
         token: String,
         products: List<String> = listOf("product"),
         orderId: String? = "GPA.$token",
         pending: Boolean = false,
         acknowledged: Boolean = false,
+        itemLevel: Boolean = false,
     ): Purchase {
         val json = JSONObject()
             .put("packageName", "com.example")
-            .put("productIds", JSONArray(products))
+        if (itemLevel) {
+            json.put("products", JSONArray(products.map {
+                JSONObject().put("productId", it).put("quantity", 1).put("autoRenewing", true)
+            }))
+        } else {
+            json.put("productIds", JSONArray(products))
+        }
+        json
             .put("purchaseTime", 1_700_000_000_000L)
             .put("purchaseState", if (pending) 4 else 0)
             .put("purchaseToken", token)

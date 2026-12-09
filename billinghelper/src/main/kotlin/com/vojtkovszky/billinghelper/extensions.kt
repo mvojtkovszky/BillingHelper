@@ -43,7 +43,7 @@ fun ProductDetails.isSubscription(): Boolean =
 
 // all purchases containing the given product
 internal fun List<Purchase>.withProduct(productName: String): List<Purchase> =
-    filter { it.products.contains(productName) }
+    filter { purchase -> purchase.productsList.any { it.productId == productName } }
 
 // this list with the given purchase added at the end, replacing an older copy of the same purchase
 internal fun List<Purchase>.withPurchase(purchase: Purchase): List<Purchase> =

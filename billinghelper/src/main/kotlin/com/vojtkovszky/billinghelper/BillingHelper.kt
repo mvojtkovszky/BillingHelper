@@ -634,7 +634,7 @@ class BillingHelper(
         if (isSignatureValid(purchase)) {
             purchases = purchases.withPurchase(purchase)
             if (enableLogging) {
-                Log.d(TAG, "Owned purchase added: ${purchase.products}")
+                Log.d(TAG, "Owned purchase added: ${purchase.productsList.map { it.productId }}")
             }
         }
     }

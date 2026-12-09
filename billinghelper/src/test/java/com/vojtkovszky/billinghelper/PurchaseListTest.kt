@@ -12,7 +12,7 @@ class PurchaseListTest {
     fun `purchase is parsed from store json`() {
         val purchase = TestData.purchase("t1", products = listOf("pro"))
         assertEquals("t1", purchase.purchaseToken)
-        assertEquals(listOf("pro"), purchase.products)
+        assertEquals(listOf("pro"), purchase.productsList.map { it.productId })
         assertEquals(Purchase.PurchaseState.PURCHASED, purchase.purchaseState)
     }
 
@@ -72,6 +72,18 @@ class PurchaseListTest {
             TestData.purchase("t1", products = listOf("a")),
             TestData.purchase("t2", products = listOf("a", "b")),
             TestData.purchase("t3", products = listOf("c")),
+        )
+        assertEquals(listOf("t1", "t2"), list.withProduct("a").map { it.purchaseToken })
+        assertEquals(listOf("t2"), list.withProduct("b").map { it.purchaseToken })
+        assertTrue(list.withProduct("missing").isEmpty())
+    }
+
+    @Test
+    fun `withProduct finds purchases with item-level products`() {
+        val list = listOf(
+            TestData.purchase("t1", products = listOf("a"), itemLevel = true),
+            TestData.purchase("t2", products = listOf("a", "b"), itemLevel = true),
+            TestData.purchase("t3", products = listOf("c"), itemLevel = true),
         )
         assertEquals(listOf("t1", "t2"), list.withProduct("a").map { it.purchaseToken })
         assertEquals(listOf("t2"), list.withProduct("b").map { it.purchaseToken })
